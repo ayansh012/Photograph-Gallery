@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Photography Portfolio</title>
+  <style>
+    /* Minimal CSS: focus on HTML structure for beginners */
+    body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:16px}
+    header{display:flex;justify-content:space-between;align-items:center}
+    nav button{margin-right:6px;padding:6px}
+    .gallery{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
+    .photo{width:200px;height:140px;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;flex-direction:column}
+    .photo small{opacity:0.8}
+    form input,form select,form textarea,button{width:100%;padding:6px;margin-top:6px}
+    .sidebar{max-width:320px}
+    main{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Jane Doe — Photographer</h1>
+    <nav aria-label="main navigation">
+      <button id="filter-all">All</button>
+      <button data-cat="Portrait">Portrait</button>
+      <button data-cat="Landscape">Landscape</button>
+      <button data-cat="Street">Street</button>
+      <button data-cat="Event">Event</button>
+    </nav>
+  </header>
+
+  <p>Welcome to my portfolio. Click a category to filter photos or use the booking form to request a session.</p>
+
+  <main>
+    <!-- GALLERY -->
+    <section class="gallery-section" style="flex:1;min-width:280px">
+      <h2>Gallery</h2>
+      <div class="gallery" id="gallery">
+        <!-- Photos are simple placeholders for beginners -->
+        <div class="photo" data-category="Portrait">
+          <div style="background:#efefef;padding:12px;width:100%;height:80px;display:flex;align-items:center;justify-content:center">Portrait 1</div>
+          <small>Portrait • 2025</small>
+        </div>
+        <div class="photo" data-category="Landscape">
+          <div style="background:#efe8ff;padding:12px;width:100%;height:80px;display:flex;align-items:center;justify-content:center">Landscape 1</div>
+          <small>Landscape • 2024</small>
+        </div>
+        <div class="photo" data-category="Street">
+          <div style="background:#eef7ef;padding:12px;width:100%;height:80px;display:flex;align-items:center;justify-content:center">Street 1</div>
+          <small>Street • 2025</small>
+        </div>
+        <div class="photo" data-category="Event">
+          <div style="background:#fff4e6;padding:12px;width:100%;height:80px;display:flex;align-items:center;justify-content:center">Event 1</div>
+          <small>Event • 2023</small>
+        </div>
+        <div class="photo" data-category="Portrait">
+          <div style="background:#f6f0ff;padding:12px;width:100%;height:80px;display:flex;align-items:center;justify-content:center">Portrait 2</div>
+          <small>Portrait • 2024</small>
+        </div>
+        <div class="photo" data-category="Landscape">
+          <div style="background:#e8f7ff;padding:12px;width:100%;height:80px;display:flex;align-items:center;justify-content:center">Landscape 2</div>
+          <small>Landscape • 2022</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING / CONTACT -->
+    <aside class="sidebar">
+      <h2>Book a Session</h2>
+      <form id="booking-form">
+        <label>Name
+          <input name="name" type="text" placeholder="Your full name" required>
+        </label>
+        <label>Email
+          <input name="email" type="email" placeholder="you@example.com" required>
+        </label>
+        <label>Phone
+          <input name="phone" type="tel" placeholder="Contact number" required>
+        </label>
+        <label>Category
+          <select name="category" required>
+            <option value="">Choose category</option>
+            <option>Portrait</option>
+            <option>Landscape</option>
+            <option>Street</option>
+            <option>Event</option>
+          </select>
+        </label>
+        <label>Preferred Date
+          <input name="date" type="date" required>
+        </label>
+        <label>Message
+          <textarea name="message" rows="3" placeholder="Any details or requests"></textarea>
+        </label>
+        <button type="submit">Request Booking</button>
+        <button type="reset">Reset</button>
+      </form>
+
+      <div id="booking-result" style="margin-top:12px"></div>
+    </aside>
+  </main>
+
+  <script>
+    // FILTER LOGIC
+    const gallery = document.getElementById('gallery');
+    const photos = Array.from(gallery.querySelectorAll('.photo'));
+
+    function showAll(){ photos.forEach(p=>p.style.display='flex'); }
+    function filterBy(cat){ photos.forEach(p=>p.style.display = (p.dataset.category===cat ? 'flex' : 'none')); }
+
+    document.querySelectorAll('nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.cat;
+        if(!cat){ showAll(); }
+        else { filterBy(cat); }
+      });
+    });
+
+    // BOOKING FORM (simple client-side storage & confirmation)
+    const BOOKINGS_KEY = 'photographer_bookings_v1';
+    function loadBookings(){ return JSON.parse(localStorage.getItem(BOOKINGS_KEY) || '[]'); }
+    function saveBookings(b){ localStorage.setItem(BOOKINGS_KEY, JSON.stringify(b)); }
+
+    document.getElementById('booking-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      const f = e.target;
+      const booking = {
+        name: f.name.value.trim(),
+        email: f.email.value.trim(),
+        phone: f.phone.value.trim(),
+        category: f.category.value,
+        date: f.date.value,
+        message: f.message.value.trim(),
+        created: new Date().toISOString()
+      };
+      if(!booking.name || !booking.email || !booking.phone || !booking.category || !booking.date){
+        alert('Please fill required fields');
+        return;
+      }
+      const bookings = loadBookings();
+      bookings.push(booking);
+      saveBookings(bookings);
+
+      document.getElementById('booking-result').innerHTML = `<strong>Booking requested!</strong><p>Thanks ${escapeHtml(booking.name)}. We'll contact you at ${escapeHtml(booking.email)}.</p>`;
+      f.reset();
+    });
+
+    // small helper to avoid XSS in displayed text
+    function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  </script>
+</body>
+</html>
